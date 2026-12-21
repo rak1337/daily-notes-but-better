@@ -1,10 +1,10 @@
 {
     "id": "daily-notes-but-better",
     "name": "Daily Notes But Better",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "minAppVersion": "1.0.0",
-    "description": "All the calendar, none of the clutter. A beautiful Calendar view to manage daily entries in one master file.",
-    "author": "Antigravity",
-    "authorUrl": "",
+    "description": "A calendar view that keeps all your daily entries in one master file instead of one file per day.",
+    "author": "Rakshak D S",
+    "authorUrl": "https://rakshak.dev",
     "isDesktopOnly": false
 }

@@ -1,7 +1,7 @@
 {
     "name": "daily-notes-but-better",
-    "version": "1.0.0",
-    "description": "All the calendar, none of the clutter. A beautiful Calendar view to manage daily entries in one master file.",
+    "version": "1.0.1",
+    "description": "A calendar view that keeps all your daily entries in one master file instead of one file per day.",
     "main": "main.js",
     "scripts": {
         "dev": "node esbuild.config.mjs",
@@ -15,7 +15,7 @@
         "daily",
         "journal"
     ],
-    "author": "Antigravity",
+    "author": "Rakshak D S",
     "license": "MIT",
     "devDependencies": {
         "@types/node": "^16.11.6",

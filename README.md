@@ -1,72 +1,76 @@
 # Daily Notes But Better
 
-*All the calendar, none of the clutter. A beautiful Calendar view to manage daily entries in one master file.*
+An Obsidian plugin with a calendar view that keeps all your daily entries in one master file instead of one file per day.
 
-## The Problem (Why I created this)
-Standard Daily Notes and Calendar plugins in Obsidian often enforce a strict **one-file-per-day** architecture. While this works for some, it forces others to generate hundreds or thousands of tiny, fragmented `.md` files over time. This creates immense clutter in your file explorer, breaks the flow of reading your daily thoughts as a contiguous journal, and makes reviewing past days disjointed.
+## Quick start
 
-## The Solution (How is this supposed to be used)
-**Daily Notes But Better** provides a beautiful, fully functional Calendar View in your sidebar that lets you navigate and append your daily entries into a **single master file** (like `Daily Log.md`).
+1. Download `main.js`, `manifest.json` and `styles.css` from the
+   [latest release](https://github.com/rak1337/daily-notes-but-better/releases/latest).
+2. Put them in a folder named `daily-notes-but-better` inside your vault's `.obsidian/plugins/` folder (`.obsidian` is
+   hidden).
+3. In Obsidian, open **Settings → Community plugins**, refresh the list and turn on **Daily Notes But Better**.
+4. Click the calendar icon in the left ribbon, or run **Open calendar view** from the command palette.
 
-- **No Clutter:** Keeps your vault pristine by storing all your daily entries chronologically in one Markdown file.
-- **Smart Chronology:** When you click a date on the calendar, the plugin scans your single file. If the entry exists, it jumps right to it. If it doesn't, it calculates *exactly* where that date belongs historically and explicitly inserts a new header for it—maintaining perfect reverse-chronological order.
-- **Streak Dots:** The calendar automatically scans your master file and places indicator dots on days that have logged entries, letting you see your tracking streaks at a glance.
-- **Dual-Mode Flexibility:** Prefer the old way for a specific project? You can toggle the plugin back to "One File Per Day" mode in settings, letting it act exactly like the traditional Calendar plugin.
+The plugin is not in Obsidian's Community Plugins directory yet, so it has to be installed this way (or with BRAT,
+using this repository's address).
 
-## How to do the calendar view
-Once the plugin is installed and activated:
-1. Look at your left Obsidian Ribbon and click the **Calendar icon**. Alternatively, you can open the calendar view using `ctrl + p` and then type "open calendar view" and start clicking...
-2. The Calendar will appear in your right sidebar.
-3. You can click any day on the calendar, use the `<` and `>` arrows to browse through months, and see your activity dots indicating which days have entries.
+## Features
+
+- **One file, no clutter:** daily entries live in a single Markdown file (for example `Log/Daily Log.md`), in
+  reverse-chronological order, instead of hundreds of tiny files.
+- **Calendar in the sidebar:** click a day to jump to its entry. If there is none, the plugin works out where that date
+  belongs and inserts a heading for it.
+- **Streak dots:** days that have entries are marked on the calendar.
+- **Templates:** a template of your choice is inserted for each new day.
+- **One file per day, if you want it:** a setting switches to the traditional behaviour for a vault that needs it.
 
 ## Usage
-- **Click any day**: The plugin will instantly transport you to the appropriate line in your log file to start typing.
-- **Automatic formatting**: The plugin automatically uses the header format you define in settings when creating a new date entry.
-- **Template injection**: You can define a template in the settings that will be inserted whenever a new day is created.
 
-## Installation
+- **Click a day** to go straight to its line in the log and start typing.
+- Use `<` and `>` to move between months.
+- New days get a heading in the date format you set, and your template underneath.
 
-### From the Obsidian Community Plugins (Recommended)
-You can install this plugin directly from within Obsidian:
-1. Open Obsidian and go to **Settings** -> **Community Plugins**.
-2. Turn off Safe Mode if it is enabled.
-3. Click "Browse" and search for **Daily Notes But Better**.
-4. Click **Install**.
-5. Once installed, click **Enable**.
+### Settings
 
-### Manual Installation (Using the Git Project)
-If you prefer to install manually via GitHub:
-1. Go to your vault's plugin directory: `.obsidian/plugins/` (note: `.obsidian` is a hidden folder).
-2. Create a folder named `daily-notes-but-better`.
-3. Clone or download this repository, and copy `main.js`, `manifest.json`, and `styles.css` into the folder. Alternatively, use `git clone https://github.com/Antigravity/daily-notes-but-better.git` in the plugins directory and make sure the folder name exactly matches the ID (`daily-notes-but-better`).
-4. Open Obsidian and go to **Settings** -> **Community Plugins**.
-5. Refresh the installed plugins list.
-6. Find **Daily Notes But Better** and toggle it ON.
+**Log Mode** chooses between the two modes.
 
-## Configuration
-Go to the plugin's Options. You will see a **Log Mode** dropdown:
+- **Single master file** (default):
+  - **Target Master File Path:** the file that holds every entry, for example `Log/Daily Log.md`.
+  - **Date Format:** the heading format for each day. The calendar recognises existing headings in the same format,
+    so formats such as `dddd, MMMM D, YYYY` work as well as the default ISO-style one.
+  - **Template:** a note inserted under each new day.
+- **One file per day** (`multi`):
+  - **Daily Logs Folder:** where the daily notes go.
+  - **Multi-mode Date Format:** the file name format, for example `YYYY-MM-DD`.
 
-### Mode 1: Single Master File (Default)
-- Set your `Target Master File Path` to your chosen unified markdown file (e.g., `Log/Daily Log.md`).
-- Define the `Date Format` for the headers injected into your master file. The calendar recognizes existing headings using this same format, so formats such as `dddd, MMMM D, YYYY` work as well as the default ISO-style format.
-- Set a Template path if you want specific content added when a new day is created.
+## How it works
 
-### Mode 2: One File Per Day
-- Switch `Log Mode` to "multi" if you prefer separate files.
-- Set your `Daily Logs Folder` where you want individual notes placed.
-- Set the `Multi-mode Date Format` (e.g., `YYYY-MM-DD`) which is used for the filenames.
-
-...happy logging
+When you pick a day, the plugin reads the master file, finds the heading for that date in your date format, and moves
+the cursor there. If the heading is missing, it inserts one in date order. The streak dots come from the same scan of
+the file's headings.
 
 ## Development
 
-This repository keeps the generated `main.js` file so the plugin can be installed
-directly from a release or clone. Dependencies are deliberately not committed.
+The generated `main.js` is committed so the plugin can be installed straight from a clone or a release. CI checks that
+it matches a fresh build.
 
 ```bash
 npm ci
 npm run lint
-npm run build
+npm run build      # npm run dev rebuilds on every change
 ```
 
-Use `npm run dev` while developing to rebuild the plugin when source files change.
+## Releases and deployment
+
+- The version is in `manifest.json` and `package.json`, with the minimum Obsidian version for each release in
+  `versions.json`. Each release is described in [CHANGELOG.md](CHANGELOG.md).
+- A release is a GitHub release tagged with the bare version number (for example `1.0.1`) carrying `main.js`,
+  `manifest.json` and `styles.css`, as Obsidian expects.
+
+## Contributing
+
+Issues and pull requests are welcome. Run `npm run lint` and `npm run build`, and commit the rebuilt `main.js`.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Built by [Rakshak D S](https://rakshak.dev).
