@@ -40,7 +40,6 @@ export class DailyNotesButBetterSettingTab extends PluginSettingTab {
                             this.plugin.settings.targetFilePath = value;
                             await this.plugin.saveSettings();
                         });
-                    return text;
                 });
 
             new Setting(containerEl)
@@ -54,20 +53,6 @@ export class DailyNotesButBetterSettingTab extends PluginSettingTab {
                             this.plugin.settings.dateFormat = value;
                             await this.plugin.saveSettings();
                         });
-                    return text;
-                });
-
-            new Setting(containerEl)
-                .setName('Template file path')
-                .setDesc('Optional template to duplicate under the new header when inserted')
-                .addText(text => {
-                    text.setPlaceholder('Example path/to/template.md');
-                    text.setValue(this.plugin.settings.multiModeTemplate)
-                        .onChange(async (value) => {
-                            this.plugin.settings.multiModeTemplate = value;
-                            await this.plugin.saveSettings();
-                        });
-                    return text;
                 });
         } else {
             new Setting(containerEl).setName('One file per day').setHeading();
@@ -82,7 +67,6 @@ export class DailyNotesButBetterSettingTab extends PluginSettingTab {
                             this.plugin.settings.multiModeFolder = value;
                             await this.plugin.saveSettings();
                         });
-                    return text;
                 });
 
             const multiModeDesc = 'Moment format for the file name (e.g. YYYY-MM-DD)';
@@ -97,21 +81,21 @@ export class DailyNotesButBetterSettingTab extends PluginSettingTab {
                             this.plugin.settings.multiModeFormat = value;
                             await this.plugin.saveSettings();
                         });
-                    return text;
-                });
-
-            new Setting(containerEl)
-                .setName('Template file path')
-                .setDesc('Path to the template for new daily notes')
-                .addText(text => {
-                    text.setPlaceholder('Example path/to/template.md');
-                    text.setValue(this.plugin.settings.multiModeTemplate)
-                        .onChange(async (value) => {
-                            this.plugin.settings.multiModeTemplate = value;
-                            await this.plugin.saveSettings();
-                        });
-                    return text;
                 });
         }
+
+        new Setting(containerEl)
+            .setName('Template file path')
+            .setDesc(this.plugin.settings.logMode === 'single'
+                ? 'Optional template to duplicate under the new header when inserted'
+                : 'Path to the template for new daily notes')
+            .addText(text => {
+                text.setPlaceholder('Example path/to/template.md');
+                text.setValue(this.plugin.settings.multiModeTemplate)
+                    .onChange(async (value) => {
+                        this.plugin.settings.multiModeTemplate = value;
+                        await this.plugin.saveSettings();
+                    });
+            });
     }
 }

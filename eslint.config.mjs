@@ -9,8 +9,7 @@ export default defineConfig([
     ignores: [
       "node_modules/**",
       "main.js",
-      "eslint.config.mjs",
-      ".eslintrc.js"
+      "eslint.config.mjs"
     ],
   },
 
