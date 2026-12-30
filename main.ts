@@ -79,6 +79,15 @@ export default class DailyNotesButBetterPlugin extends Plugin {
         return "";
     }
 
+    /** Creates the folders a path needs, one level at a time. The date format can hold folders too. */
+    async createParents(path: string) {
+        const parts = path.split('/').slice(0, -1);
+        for (let i = 1; i <= parts.length; i++) {
+            const folder = parts.slice(0, i).join('/');
+            if (!this.app.vault.getAbstractFileByPath(folder)) await this.app.vault.createFolder(folder);
+        }
+    }
+
     async handleMultiFileMode(dateObj: moment.Moment) {
         const folderPath = this.settings.multiModeFolder;
         const fileName = dateObj.format(this.settings.multiModeFormat) + ".md";
@@ -93,10 +102,7 @@ export default class DailyNotesButBetterPlugin extends Plugin {
             const content = await this.readTemplate();
 
             try {
-                const folder = this.app.vault.getAbstractFileByPath(normalizePath(folderPath));
-                if (!folder) {
-                    await this.app.vault.createFolder(normalizePath(folderPath));
-                }
+                await this.createParents(fullPath);
 
                 const newFile = await this.app.vault.create(fullPath, content);
                 const leaf = this.app.workspace.getLeaf(false);

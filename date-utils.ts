@@ -13,3 +13,9 @@ export function parseLogHeader(line: string, dateFormat: string): string | null 
     const parsedDate = window.moment(line.slice(3).replace(/\r$/, ''), dateFormat, true);
     return parsedDate.isValid() ? parsedDate.format('YYYY-MM-DD') : null;
 }
+
+/** The date of a daily note, from its path below the notes folder without ".md", or null. */
+export function parseNotePath(path: string, format: string): string | null {
+    const date = window.moment(path, format, true);
+    return date.isValid() ? date.format('YYYY-MM-DD') : null;
+}

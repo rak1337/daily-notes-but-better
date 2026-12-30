@@ -69,7 +69,7 @@ export class DailyNotesButBetterSettingTab extends PluginSettingTab {
                         });
                 });
 
-            const multiModeDesc = 'Moment format for the file name (e.g. YYYY-MM-DD)';
+            const multiModeDesc = 'Moment format for the file name. A slash makes folders (e.g. YYYY/MM/YYYY-MM-DD)';
             new Setting(containerEl)
                 .setName('Daily note file format')
                 .setDesc(multiModeDesc)

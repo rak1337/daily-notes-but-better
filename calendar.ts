@@ -1,8 +1,14 @@
-import { ItemView, WorkspaceLeaf, TFile, TFolder, normalizePath, moment } from 'obsidian';
+import { ItemView, WorkspaceLeaf, TFile, normalizePath, moment } from 'obsidian';
 import DailyNotesButBetterPlugin from './main';
-import { parseLogHeader } from './date-utils';
+import { parseLogHeader, parseNotePath } from './date-utils';
 
 export const VIEW_TYPE_CALENDAR = "daily-notes-but-better-view";
+
+/** What the path of every daily note starts with. Nothing, when the notes are at the top of the vault. */
+function notesPrefix(folder: string): string {
+    const path = normalizePath(folder);
+    return path === '/' ? '' : `${path}/`;
+}
 
 export class CalendarView extends ItemView {
     plugin: DailyNotesButBetterPlugin;
@@ -34,7 +40,7 @@ export class CalendarView extends ItemView {
         // Listen for file changes so dots update automatically
         const refreshFor = (path: string) => {
             const { logMode, targetFilePath, multiModeFolder } = this.plugin.settings;
-            if (logMode === 'single' ? path === normalizePath(targetFilePath) : path.startsWith(normalizePath(multiModeFolder))) {
+            if (logMode === 'single' ? path === normalizePath(targetFilePath) : path.startsWith(notesPrefix(multiModeFolder))) {
                 void (async () => {
                     await this.refreshExistingDates();
                     this.renderCalendar();
@@ -65,19 +71,12 @@ export class CalendarView extends ItemView {
                 }
             }
         } else {
-            const folderPath = normalizePath(this.plugin.settings.multiModeFolder);
-            const folder = this.app.vault.getAbstractFileByPath(folderPath);
-            if (folder instanceof TFolder) {
-                // Extract dates from file names
-                for (const file of folder.children) {
-                    if (file instanceof TFile && file.extension === 'md') {
-                        // Attempt to parse the filename using the configured format
-                        const dateObj = window.moment(file.basename, this.plugin.settings.multiModeFormat, true);
-                        if (dateObj.isValid()) {
-                            this.existingDates.add(dateObj.format('YYYY-MM-DD'));
-                        }
-                    }
-                }
+            // The path below the folder has to match the whole format, which can hold folders too.
+            const prefix = notesPrefix(this.plugin.settings.multiModeFolder);
+            for (const file of this.app.vault.getMarkdownFiles()) {
+                if (!file.path.startsWith(prefix)) continue;
+                const date = parseNotePath(file.path.slice(prefix.length, -'.md'.length), this.plugin.settings.multiModeFormat);
+                if (date) this.existingDates.add(date);
             }
         }
     }

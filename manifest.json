@@ -1,7 +1,7 @@
 {
     "id": "daily-notes-but-better",
     "name": "Daily Notes But Better",
-    "version": "1.0.2",
+    "version": "1.1.0",
     "minAppVersion": "1.0.0",
     "description": "A calendar view that keeps all your daily entries in one master file instead of one file per day.",
     "author": "Rakshak D S",

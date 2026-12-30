@@ -41,7 +41,8 @@ using this repository's address).
   - **Template:** a note inserted under each new day.
 - **One file per day** (`multi`):
   - **Daily Logs Folder:** where the daily notes go.
-  - **Multi-mode Date Format:** the file name format, for example `YYYY-MM-DD`.
+  - **Multi-mode Date Format:** the file name format, for example `YYYY-MM-DD`. A slash makes
+    folders: `YYYY/MM/YYYY-MM-DD` puts a day in `2026/12/`.
 
 ## How it works
 
