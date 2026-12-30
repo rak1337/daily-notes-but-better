@@ -32,18 +32,20 @@ export class CalendarView extends ItemView {
         this.renderCalendar();
 
         // Listen for file changes so dots update automatically
-        this.registerEvent(this.app.metadataCache.on('changed', (file) => {
-            if (this.plugin.settings.logMode === 'single' && file.path === normalizePath(this.plugin.settings.targetFilePath)) {
-                void (async () => {
-                    await this.refreshExistingDates();
-                    this.renderCalendar();
-                })();
-            } else if (this.plugin.settings.logMode === 'multi' && file.path.startsWith(normalizePath(this.plugin.settings.multiModeFolder))) {
+        const refreshFor = (path: string) => {
+            const { logMode, targetFilePath, multiModeFolder } = this.plugin.settings;
+            if (logMode === 'single' ? path === normalizePath(targetFilePath) : path.startsWith(normalizePath(multiModeFolder))) {
                 void (async () => {
                     await this.refreshExistingDates();
                     this.renderCalendar();
                 })();
             }
+        };
+        this.registerEvent(this.app.metadataCache.on('changed', (file) => refreshFor(file.path)));
+        this.registerEvent(this.app.vault.on('delete', (file) => refreshFor(file.path)));
+        this.registerEvent(this.app.vault.on('rename', (file, oldPath) => {
+            refreshFor(file.path);
+            refreshFor(oldPath);
         }));
     }
 
