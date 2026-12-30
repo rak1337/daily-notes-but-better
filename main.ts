@@ -66,6 +66,19 @@ export default class DailyNotesButBetterPlugin extends Plugin {
         }
     }
 
+    /** The template's text, or nothing. The path works with or without ".md", and a wrong one says so. */
+    async readTemplate(): Promise<string> {
+        const templatePath = this.settings.multiModeTemplate;
+        if (!templatePath) return "";
+        const path = normalizePath(templatePath);
+        for (const candidate of [path, `${path}.md`]) {
+            const tplFile = this.app.vault.getAbstractFileByPath(candidate);
+            if (tplFile instanceof TFile) return this.app.vault.read(tplFile);
+        }
+        new Notice(`Template file not found: ${path}. Adding the day without it.`);
+        return "";
+    }
+
     async handleMultiFileMode(dateObj: moment.Moment) {
         const folderPath = this.settings.multiModeFolder;
         const fileName = dateObj.format(this.settings.multiModeFormat) + ".md";
@@ -77,16 +90,7 @@ export default class DailyNotesButBetterPlugin extends Plugin {
             const leaf = this.app.workspace.getLeaf(false);
             await leaf.openFile(file);
         } else {
-            let content = "";
-            const templatePath = this.settings.multiModeTemplate;
-            if (templatePath) {
-                const tplFile = this.app.vault.getAbstractFileByPath(normalizePath(templatePath));
-                if (tplFile instanceof TFile) {
-                    content = await this.app.vault.read(tplFile);
-                } else {
-                    new Notice("Template file not found. Creating empty daily note.");
-                }
-            }
+            const content = await this.readTemplate();
 
             try {
                 const folder = this.app.vault.getAbstractFileByPath(normalizePath(folderPath));
@@ -158,14 +162,7 @@ export default class DailyNotesButBetterPlugin extends Plugin {
 
             let newLines = [...lines];
 
-            let templateContent = "";
-            const templatePath = this.settings.multiModeTemplate;
-            if (templatePath) {
-                const tplFile = this.app.vault.getAbstractFileByPath(normalizePath(templatePath));
-                if (tplFile instanceof TFile) {
-                    templateContent = await this.app.vault.read(tplFile);
-                }
-            }
+            const templateContent = await this.readTemplate();
 
             const injectionBlock = templateContent ? ['', expectedHeaderStr, templateContent, '---', ''] : ['', expectedHeaderStr, '', '---', ''];
 
