@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 (2026-12-30)
 
 - Clicking a day that goes at the end of the log puts the cursor on its heading, not on the divider below it.
 - The template path works with or without `.md`. If the template isn't there, a notice says so in both modes.
