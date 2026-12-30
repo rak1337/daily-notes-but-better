@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 (2026-12-30)
+
+- The file name format can hold folders. `YYYY/MM/YYYY-MM-DD` puts a day in `2026/12/`, creates the folders it needs, and shows
+  its dot in the calendar.
+- The dots update when your notes are at the top of the vault, with no folder set.
+
 ## 1.0.2 (2026-12-30)
 
 - Clicking a day that goes at the end of the log puts the cursor on its heading, not on the divider below it.
