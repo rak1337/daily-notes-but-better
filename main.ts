@@ -144,13 +144,11 @@ export default class DailyNotesButBetterPlugin extends Plugin {
             await this.navigateToFileAndLine(targetFile, targetObjLine);
         } else {
             let insertLine = -1;
-            let fileHasHeaders = false;
             const dateVal = dateObj.valueOf();
 
             for (let i = 0; i < lines.length; i++) {
                 const headerDate = parseLogHeader(lines[i], this.settings.dateFormat);
                 if (headerDate) {
-                    fileHasHeaders = true;
                     if (window.moment(headerDate, 'YYYY-MM-DD').valueOf() < dateVal) {
                         insertLine = i;
                         break;
@@ -171,16 +169,10 @@ export default class DailyNotesButBetterPlugin extends Plugin {
 
             const injectionBlock = templateContent ? ['', expectedHeaderStr, templateContent, '---', ''] : ['', expectedHeaderStr, '', '---', ''];
 
-            if (insertLine !== -1) {
-                newLines.splice(insertLine, 0, ...injectionBlock);
-                targetObjLine = insertLine + 1;
-            } else if (!fileHasHeaders) {
-                newLines.splice(newLines.length, 0, ...injectionBlock);
-                targetObjLine = newLines.length - 2;
-            } else {
-                newLines.splice(newLines.length, 0, ...injectionBlock);
-                targetObjLine = newLines.length - 2;
-            }
+            // Older than every day in the log, or the first one: goes at the end.
+            if (insertLine === -1) insertLine = lines.length;
+            newLines.splice(insertLine, 0, ...injectionBlock);
+            targetObjLine = insertLine + 1;
 
             const newContent = newLines.join('\n');
             await this.app.vault.modify(targetFile, newContent);
