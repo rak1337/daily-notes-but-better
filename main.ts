@@ -164,7 +164,9 @@ export default class DailyNotesButBetterPlugin extends Plugin {
 
             const templateContent = await this.readTemplate();
 
-            const injectionBlock = templateContent ? ['', expectedHeaderStr, templateContent, '---', ''] : ['', expectedHeaderStr, '', '---', ''];
+            // Markdown turns text directly above "---" into a heading, so keep a blank line between them.
+            const gap = templateContent.endsWith('\n') ? [] : [''];
+            const injectionBlock = ['', expectedHeaderStr, templateContent, ...gap, '---', ''];
 
             // Older than every day in the log, or the first one: goes at the end.
             if (insertLine === -1) insertLine = lines.length;
