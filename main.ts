@@ -66,6 +66,19 @@ export default class DailyNotesButBetterPlugin extends Plugin {
         }
     }
 
+    /** The template's text, or nothing. The path works with or without ".md", and a wrong one says so. */
+    async readTemplate(): Promise<string> {
+        const templatePath = this.settings.multiModeTemplate;
+        if (!templatePath) return "";
+        const path = normalizePath(templatePath);
+        for (const candidate of [path, `${path}.md`]) {
+            const tplFile = this.app.vault.getAbstractFileByPath(candidate);
+            if (tplFile instanceof TFile) return this.app.vault.read(tplFile);
+        }
+        new Notice(`Template file not found: ${path}. Adding the day without it.`);
+        return "";
+    }
+
     async handleMultiFileMode(dateObj: moment.Moment) {
         const folderPath = this.settings.multiModeFolder;
         const fileName = dateObj.format(this.settings.multiModeFormat) + ".md";
@@ -77,16 +90,7 @@ export default class DailyNotesButBetterPlugin extends Plugin {
             const leaf = this.app.workspace.getLeaf(false);
             await leaf.openFile(file);
         } else {
-            let content = "";
-            const templatePath = this.settings.multiModeTemplate;
-            if (templatePath) {
-                const tplFile = this.app.vault.getAbstractFileByPath(normalizePath(templatePath));
-                if (tplFile instanceof TFile) {
-                    content = await this.app.vault.read(tplFile);
-                } else {
-                    new Notice("Template file not found. Creating empty daily note.");
-                }
-            }
+            const content = await this.readTemplate();
 
             try {
                 const folder = this.app.vault.getAbstractFileByPath(normalizePath(folderPath));
@@ -144,13 +148,11 @@ export default class DailyNotesButBetterPlugin extends Plugin {
             await this.navigateToFileAndLine(targetFile, targetObjLine);
         } else {
             let insertLine = -1;
-            let fileHasHeaders = false;
             const dateVal = dateObj.valueOf();
 
             for (let i = 0; i < lines.length; i++) {
                 const headerDate = parseLogHeader(lines[i], this.settings.dateFormat);
                 if (headerDate) {
-                    fileHasHeaders = true;
                     if (window.moment(headerDate, 'YYYY-MM-DD').valueOf() < dateVal) {
                         insertLine = i;
                         break;
@@ -160,27 +162,16 @@ export default class DailyNotesButBetterPlugin extends Plugin {
 
             let newLines = [...lines];
 
-            let templateContent = "";
-            const templatePath = this.settings.multiModeTemplate;
-            if (templatePath) {
-                const tplFile = this.app.vault.getAbstractFileByPath(normalizePath(templatePath));
-                if (tplFile instanceof TFile) {
-                    templateContent = await this.app.vault.read(tplFile);
-                }
-            }
+            const templateContent = await this.readTemplate();
 
-            const injectionBlock = templateContent ? ['', expectedHeaderStr, templateContent, '---', ''] : ['', expectedHeaderStr, '', '---', ''];
+            // Markdown turns text directly above "---" into a heading, so keep a blank line between them.
+            const gap = templateContent.endsWith('\n') ? [] : [''];
+            const injectionBlock = ['', expectedHeaderStr, templateContent, ...gap, '---', ''];
 
-            if (insertLine !== -1) {
-                newLines.splice(insertLine, 0, ...injectionBlock);
-                targetObjLine = insertLine + 1;
-            } else if (!fileHasHeaders) {
-                newLines.splice(newLines.length, 0, ...injectionBlock);
-                targetObjLine = newLines.length - 2;
-            } else {
-                newLines.splice(newLines.length, 0, ...injectionBlock);
-                targetObjLine = newLines.length - 2;
-            }
+            // Older than every day in the log, or the first one: goes at the end.
+            if (insertLine === -1) insertLine = lines.length;
+            newLines.splice(insertLine, 0, ...injectionBlock);
+            targetObjLine = insertLine + 1;
 
             const newContent = newLines.join('\n');
             await this.app.vault.modify(targetFile, newContent);
