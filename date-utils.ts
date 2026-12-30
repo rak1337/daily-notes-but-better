@@ -9,6 +9,7 @@ export function parseLogHeader(line: string, dateFormat: string): string | null 
         return null;
     }
 
-    const parsedDate = window.moment(line.slice(3), dateFormat, true);
+    // Files with Windows line endings leave a \r at the end of each line.
+    const parsedDate = window.moment(line.slice(3).replace(/\r$/, ''), dateFormat, true);
     return parsedDate.isValid() ? parsedDate.format('YYYY-MM-DD') : null;
 }
